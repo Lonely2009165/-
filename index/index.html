@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جربي حظك!</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #000;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #fireworks-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        #setup-screen {
+            z-index: 100;
+            text-align: center;
+            background: rgba(30, 30, 30, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #ff4d6d;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.5);
+            width: 85%;
+            max-width: 400px;
+        }
+
+        input[type="date"] {
+            padding: 15px; border-radius: 10px; border: none;
+            font-size: 1.2rem; margin-bottom: 20px; width: 90%;
+            background: #fff; color: #000;
+            display: block; margin: 0 auto 20px auto;
+        }
+
+        #start-btn {
+            padding: 15px 40px; font-size: 1.5rem; background: #ff4d6d;
+            border: none; color: white !important; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 0 20px #ff4d6d; display: none; font-weight: bold; width: 100%;
+        }
+
+        #celebration-screen {
+            z-index: 60;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .heart {
+            font-size: 150px; 
+            color: #ff4d6d;
+            filter: drop-shadow(0 0 40px #ff4d6d);
+            animation: beat 0.8s infinite;
+        }
+
+        @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+        .greeting-container { margin: 20px 0; }
+        .line1 { font-size: 3rem; font-weight: bold; color: #fff; text-shadow: 0 0 20px #ff4d6d; }
+        .line2 { font-size: 1.8rem; color: #ffcad4; margin-top: 5px; }
+
+        /* تأثير الـ RGB للأرقام */
+        .number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            animation: rgbText 5s infinite linear; /* أنيميشن تغير الألوان */
+        }
+
+        @keyframes rgbText {
+            0% { color: #ff0000; text-shadow: 0 0 10px #ff0000; }
+            20% { color: #ffea00; text-shadow: 0 0 10px #ffea00; }
+            40% { color: #00ff00; text-shadow: 0 0 10px #00ff00; }
+            60% { color: #00ffff; text-shadow: 0 0 10px #00ffff; }
+            80% { color: #0000ff; text-shadow: 0 0 10px #0000ff; }
+            100% { color: #ff00ff; text-shadow: 0 0 10px #ff00ff; }
+        }
+
+        .digital-clock {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex; gap: 12px; align-items: center; direction: ltr;
+            backdrop-filter: blur(10px);
+        }
+
+        .time-part { display: flex; flex-direction: column; align-items: center; min-width: 45px; }
+        .label { font-size: 0.65rem; color: #aaa; margin-top: 5px; }
+        .separator { font-size: 1.8rem; color: #555; padding-bottom: 25px; }
+
+        #flash-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 90; opacity: 0; pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="flash-overlay"></div>
+
+    <div id="setup-screen">
+        <h2>أدخلي تاريخ ميلادك ❤️</h2>
+        <input type="date" id="birth-date" oninput="showBtn()">
+        <button id="start-btn" onclick="startShow()">اضغطي هنا</button>
+    </div>
+
+    <div id="fireworks-container"></div>
+
+    <div id="celebration-screen">
+        <div class="heart">❤️</div>
+        <div class="greeting-container">
+            <div class="line1">مسائووووو</div>
+            <div class="line2">كل سنه وانت طييييييبببه</div>
+        </div>
+        <div class="digital-clock" id="clock"></div>
+    </div>
+
+    <script src="https://unpkg.com/fireworks-js@2.x/dist/index.umd.js"></script>
+
+    <script>
+        const container = document.getElementById('fireworks-container');
+        const fireworks = new Fireworks.default(container, {
+            autoresize: true, opacity: 0.9, acceleration: 1.05, friction: 0.97,
+            gravity: 1.8, particles: 150, traceLength: 3, intensity: 60, explosion: 10,
+        });
+
+        function showBtn() {
+            if(document.getElementById('birth-date').value) {
+                document.getElementById('start-btn').style.display = 'block';
+            }
+        }
+
+        function startShow() {
+            const inputDate = new Date(document.getElementById('birth-date').value);
+            if (inputDate.getDate() === 2 && inputDate.getMonth() === 1) {
+                document.getElementById('setup-screen').classList.add('hidden');
+                fireworks.start();
+
+                setTimeout(() => { document.getElementById('flash-overlay').style.opacity = '1'; }, 4000);
+
+                setTimeout(() => {
+                    document.getElementById('flash-overlay').style.opacity = '0';
+                    document.getElementById('celebration-screen').style.display = 'flex';
+                    fireworks.updateOptions({ intensity: 10 });
+                }, 6000);
+
+                updateCounter();
+                setInterval(updateCounter, 1000);
+            } else {
+                alert("اممم.. التاريخ ده مش بتاع المفاجأة! جربي تاني ❤️");
+            }
+        }
+
+        function updateCounter() {
+            const birthDate = new Date(2014, 1, 2); 
+            const now = new Date();
+            let years = now.getFullYear() - birthDate.getFullYear();
+            let bdayThisYear = new Date(now.getFullYear(), 1, 2);
+            if (now < bdayThisYear) { years--; bdayThisYear = new Date(now.getFullYear() - 1, 1, 2); }
+            
+            const diff = now - bdayThisYear;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('clock').innerHTML = `
+                <div class="time-part"><span class="number">${years}</span><span class="label">سنة</span></div>
+                <div class="separator">:</div>
+                <div class="time-part"><span class="number">${days}</span><span class="label">يوم</span></div>
+                <div class="separator">:</div>
+                <div class="time-part"><span class="number">${hours}</span><span class="label">ساعة</span></div>
+                <div class="separator">:</div>
+                <div class="time-part"><span class="number">${minutes}</span><span class="label">دقيقة</span></div>
+                <div class="separator">:</div>
+                <div class="time-part"><span class="number">${seconds}</span><span class="label">ثانية</span></div>
+            `;
+        }
+    </script>
+</body>
+</html>
